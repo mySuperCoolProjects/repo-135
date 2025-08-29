@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>135</title>
+  <script type="module" src="script.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="sparkler" id="sparkler" aria-hidden="true"></div>
+
+  <script>
+    // ---- helpers (convertidos a JS puro) ----
+    // función randomInRange corregida para incluir ambos extremos [min, max]
+    const randomInRange = (min, max) => {
+      min = Math.ceil(min);
+      max = Math.floor(max);
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    };
+
+    const colors = ['#F6D58F', '#F38437', '#CB6E36', '#FCB404', '#FCE43E', '#FC6205', '#F2A814', '#E4700C', '#E45411', '#F5E238', '#EBCB6B', '#f5e51b', '#fef160', '#f5e653'];
+
+    // Contenedor
+    const $sparkler = document.getElementById('sparkler');
+
+    // Si quieres exactamente 100 como en tu plantilla
+    const SPARK_COUNT = 100;
+
+    for (let s = 0; s < SPARK_COUNT; s++) {
+      const rotation = randomInRange(0, 360);        // grados
+      const speed = randomInRange(1, 10) / 10;       // 0.1 .. 1.0
+      const delay = Math.random();                   // 0 .. 1 (s)
+      const travel = randomInRange(50, 150);         // px
+      const hue = randomInRange(20, 60);             // h (for HSL)
+      const sat = randomInRange(50, 100);            // %
+      const lit = randomInRange(50, 100);            // %
+      // alternativamente usa la paleta 'colors' para color sólido:
+      const usePalette = Math.random() > 0.4;        // 60% HSL, 40% palette
+      const colorFromPalette = colors[randomInRange(0, colors.length - 1)];
+
+      const spark = document.createElement('div');
+      spark.className = 'sparkler__spark';
+
+      // Asignar variables CSS inline (igual que tu plantilla con style=`--rotation: ...`)
+      // usamos HSL por defecto, y opcionalmente pasamos color directo
+      spark.style.setProperty('--rotation', rotation);
+      spark.style.setProperty('--delay', delay);
+      spark.style.setProperty('--speed', speed);
+      spark.style.setProperty('--travel', travel);
+      spark.style.setProperty('--h', hue);
+      spark.style.setProperty('--s', sat);
+      spark.style.setProperty('--l', lit);
+
+      if (usePalette) {
+        // set currentColor so drop-shadow/currentColor works
+        spark.style.color = colorFromPalette;
+        // prefer explicit background for better control
+        spark.style.background = colorFromPalette;
+        // tweak glow when using hex palette
+        spark.style.boxShadow = `0 0 0.5px rgba(255,255,255,0.5) inset, 0 0 calc(var(--spark-glow) * 1px) ${colorFromPalette}`;
+      }
+
+      $sparkler.appendChild(spark);
+    }
+
+    // opcional: reenfocar animaciones si la pestaña vuelve tras estar en background
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        // re-trigger animations by toggling a class (cheap hack)
+        $sparkler.style.display = 'none';
+        // forcing reflow
+        void $sparkler.offsetWidth;
+        $sparkler.style.display = '';
+      }
+    });
+  </script>
+</body>
+</html>
